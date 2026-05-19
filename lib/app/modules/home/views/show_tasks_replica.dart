@@ -32,9 +32,22 @@ class TaskReplicaViewBuilder extends StatelessWidget {
         Theme.of(context).extension<TaskwarriorColorTheme>()!;
 
     return Obx(() {
+      final selectedProject = project;
       List<TaskForReplica> tasks = List<TaskForReplica>.from(replicaTasks);
-      if (project != null && project != 'All Projects') {
-        tasks = tasks.where((task) => task.project == project).toList();
+      if (selectedProject != null &&
+          selectedProject.isNotEmpty &&
+          selectedProject != 'All Projects') {
+        if (selectedProject == HomeController.noProjectValue) {
+          tasks = tasks
+              .where((task) => task.project == null || task.project!.isEmpty)
+              .toList();
+        } else {
+          tasks = tasks
+              .where((task) =>
+                  task.project != null &&
+                  task.project!.startsWith(selectedProject))
+              .toList();
+        }
       }
       tasks.sort((a, b) {
         final am = a.modified ?? 0;

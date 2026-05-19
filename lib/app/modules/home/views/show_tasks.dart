@@ -33,12 +33,23 @@ class TaskViewBuilder extends StatelessWidget {
         Theme.of(context).extension<TaskwarriorColorTheme>()!;
 
     return Obx(() {
+      final selectedProject = project;
       List<TaskForC> tasks = List<TaskForC>.from(taskController.tasks);
       // Filter tasks based on the selected project
-      if (project != 'All Projects') {
-        tasks = tasks.where((task) => task.project == project).toList();
-      } else {
-        tasks = List<TaskForC>.from(tasks);
+      if (selectedProject != null &&
+          selectedProject.isNotEmpty &&
+          selectedProject != 'All Projects') {
+        if (selectedProject == HomeController.noProjectValue) {
+          tasks = tasks
+              .where((task) => task.project == null || task.project!.isEmpty)
+              .toList();
+        } else {
+          tasks = tasks
+              .where((task) =>
+                  task.project != null &&
+                  task.project!.startsWith(selectedProject))
+              .toList();
+        }
       }
 
       // Apply other filters and sorting
